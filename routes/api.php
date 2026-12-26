@@ -14,4 +14,6 @@ Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
 Route::middleware('auth:api')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [ProfileController::class, 'show']);
+    Route::put('/me', [ProfileController::class, 'update']);
+    Route::post('/me/avatar', [ProfileController::class, 'avatar']);
 });
