@@ -11,9 +11,66 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use OpenApi\Attributes as OA;
 
 class SyncGuestController extends Controller
 {
+    #[OA\Post(
+        path: '/api/sync-guest',
+        operationId: 'syncGuest',
+        tags: ['Practice'],
+        summary: 'Sinkronkan onboarding dan progres guest ke user baru',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'mascot', type: 'string', nullable: true, example: 'owl'),
+                    new OA\Property(property: 'target_band', type: 'number', format: 'float', enum: [5.5, 6.5, 7.5], example: 6.5),
+                    new OA\Property(property: 'daily_minutes', type: 'integer', enum: [5, 10, 15], example: 10),
+                    new OA\Property(property: 'xp', type: 'integer', minimum: 0, example: 120),
+                    new OA\Property(property: 'streak', type: 'integer', minimum: 0, example: 3),
+                    new OA\Property(property: 'last_active_date', type: 'string', format: 'date', nullable: true, example: '2026-12-25'),
+                    new OA\Property(
+                        property: 'attempts',
+                        type: 'array',
+                        items: new OA\Items(
+                            required: ['lesson_id', 'score'],
+                            properties: [
+                                new OA\Property(property: 'lesson_id', type: 'integer', example: 1),
+                                new OA\Property(property: 'score', type: 'integer', minimum: 0, maximum: 100, example: 70),
+                                new OA\Property(property: 'duration_seconds', type: 'integer', minimum: 0, example: 90),
+                                new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-12-25 08:00:00'),
+                            ],
+                        ),
+                    ),
+                ],
+            ),
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Progres guest tersinkron',
+                content: new OA\JsonContent(
+                    required: ['user', 'synced_attempts'],
+                    properties: [
+                        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+                        new OA\Property(property: 'synced_attempts', type: 'integer', example: 1),
+                    ],
+                ),
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Token tidak valid atau belum login',
+                content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse'),
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validasi gagal',
+                content: new OA\JsonContent(ref: '#/components/schemas/ValidationError'),
+            ),
+        ],
+    )]
     public function sync(SyncGuestRequest $request): JsonResponse
     {
         $validated = $request->validated();

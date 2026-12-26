@@ -10,14 +10,69 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use OpenApi\Attributes as OA;
 
 class ProfileController extends Controller
 {
+    #[OA\Get(
+        path: '/api/me',
+        operationId: 'profileShow',
+        tags: ['Profile'],
+        summary: 'Ambil profil user yang login',
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Profil user',
+                content: new OA\JsonContent(ref: '#/components/schemas/User'),
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Token tidak valid atau belum login',
+                content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse'),
+            ),
+        ],
+    )]
     public function show(Request $request): UserResource
     {
         return new UserResource($request->user('api'));
     }
 
+    #[OA\Put(
+        path: '/api/me',
+        operationId: 'profileUpdate',
+        tags: ['Profile'],
+        summary: 'Ubah profil dan pilihan onboarding',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Sya'),
+                    new OA\Property(property: 'mascot', type: 'string', nullable: true, maxLength: 50, example: 'owl'),
+                    new OA\Property(property: 'target_band', type: 'number', format: 'float', enum: [5.5, 6.5, 7.5], example: 6.5),
+                    new OA\Property(property: 'daily_minutes', type: 'integer', enum: [5, 10, 15], example: 10),
+                ],
+            ),
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Profil terupdate',
+                content: new OA\JsonContent(ref: '#/components/schemas/User'),
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Token tidak valid atau belum login',
+                content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse'),
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validasi gagal',
+                content: new OA\JsonContent(ref: '#/components/schemas/ValidationError'),
+            ),
+        ],
+    )]
     public function update(UpdateProfileRequest $request): UserResource
     {
         $user = $request->user('api');
@@ -26,6 +81,48 @@ class ProfileController extends Controller
         return new UserResource($user->refresh());
     }
 
+    #[OA\Post(
+        path: '/api/me/avatar',
+        operationId: 'profileAvatar',
+        tags: ['Profile'],
+        summary: 'Upload foto profil',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    required: ['avatar'],
+                    properties: [
+                        new OA\Property(property: 'avatar', type: 'string', format: 'binary', description: 'File gambar jpg/jpeg/png/webp, maksimal 2MB'),
+                    ],
+                ),
+            ),
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Avatar berhasil diupload',
+                content: new OA\JsonContent(
+                    required: ['avatar_url', 'user'],
+                    properties: [
+                        new OA\Property(property: 'avatar_url', type: 'string', example: 'http://127.0.0.1:8000/storage/avatars/abc.png'),
+                        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+                    ],
+                ),
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Token tidak valid atau belum login',
+                content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse'),
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'File tidak valid atau terlalu besar',
+                content: new OA\JsonContent(ref: '#/components/schemas/ValidationError'),
+            ),
+        ],
+    )]
     public function avatar(UpdateAvatarRequest $request): JsonResponse
     {
         $user = $request->user('api');
