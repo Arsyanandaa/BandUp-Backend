@@ -18,6 +18,7 @@ class QuestionResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'lesson_id' => $this->lesson_id,
             'passage' => $this->passage,
             'audio_url' => $this->audio_url,
             'prompt' => $this->prompt,
