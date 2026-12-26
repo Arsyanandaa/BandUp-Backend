@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AttemptController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\ProfileController;
@@ -16,4 +17,5 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/me', [ProfileController::class, 'show']);
     Route::put('/me', [ProfileController::class, 'update']);
     Route::post('/me/avatar', [ProfileController::class, 'avatar']);
+    Route::post('/attempts', [AttemptController::class, 'store']);
 });
