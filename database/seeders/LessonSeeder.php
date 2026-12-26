@@ -46,7 +46,7 @@ class LessonSeeder extends Seeder
                 'questions' => [
                     [
                         'passage' => null,
-                        'audio_url' => 'https://example.com/audio/campus-life.mp3',
+                        'audio_url' => 'https://mdn.github.io/webaudio-examples/audio-basics/outfoxing.mp3',
                         'prompt' => 'What does the speaker suggest?',
                         'options' => [
                             ['Join the campus club.', true],
