@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AttemptController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\SyncGuestController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/register', [AuthController::class, 'register']);
@@ -18,4 +19,5 @@ Route::middleware('auth:api')->group(function () {
     Route::put('/me', [ProfileController::class, 'update']);
     Route::post('/me/avatar', [ProfileController::class, 'avatar']);
     Route::post('/attempts', [AttemptController::class, 'store']);
+    Route::post('/sync-guest', [SyncGuestController::class, 'sync']);
 });
