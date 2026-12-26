@@ -18,8 +18,8 @@ class SyncGuestRequest extends FormRequest
     {
         return [
             'mascot' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'target_band' => ['sometimes', 'nullable', 'numeric', 'in:5.5,6.5,7.5'],
-            'daily_minutes' => ['sometimes', 'nullable', 'integer', 'in:5,10,15'],
+            'target_band' => ['sometimes', 'nullable', 'numeric', 'between:0,9'],
+            'daily_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,120'],
             'xp' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'streak' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'last_active_date' => ['sometimes', 'nullable', 'date'],

@@ -60,11 +60,29 @@ class ProfileControllerTest extends TestCase
             ->putJson('/api/me', [
                 'name' => '',
                 'mascot' => str_repeat('a', 51),
-                'target_band' => 9,
-                'daily_minutes' => 7,
+                'target_band' => 12,
+                'daily_minutes' => 500,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name', 'mascot', 'target_band', 'daily_minutes']);
+    }
+
+    public function test_update_accepts_target_band_and_daily_minutes_used_by_mobile_onboarding(): void
+    {
+        $user = User::factory()->create();
+
+        $this->withToken(JWTAuth::fromUser($user))
+            ->putJson('/api/me', [
+                'target_band' => 7,
+                'daily_minutes' => 30,
+            ])
+            ->assertOk()
+            ->assertJsonPath('daily_minutes', 30);
+
+        $user->refresh();
+
+        $this->assertEquals(7.0, $user->target_band);
+        $this->assertSame(30, $user->daily_minutes);
     }
 
     public function test_avatar_requires_authentication(): void

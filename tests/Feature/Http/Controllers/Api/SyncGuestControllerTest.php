@@ -139,14 +139,35 @@ class SyncGuestControllerTest extends TestCase
             ->assertJsonPath('user.streak', 2);
     }
 
+    public function test_sync_accepts_target_band_and_daily_minutes_used_by_mobile_onboarding(): void
+    {
+        $user = User::factory()->create([
+            'target_band' => null,
+            'daily_minutes' => null,
+        ]);
+
+        $this->withToken(JWTAuth::fromUser($user))
+            ->postJson('/api/sync-guest', [
+                'target_band' => 6,
+                'daily_minutes' => 20,
+            ])
+            ->assertOk()
+            ->assertJsonPath('user.daily_minutes', 20);
+
+        $user->refresh();
+
+        $this->assertEquals(6.0, $user->target_band);
+        $this->assertSame(20, $user->daily_minutes);
+    }
+
     public function test_sync_rejects_invalid_payload_with_422(): void
     {
         $user = User::factory()->create();
 
         $this->withToken(JWTAuth::fromUser($user))
             ->postJson('/api/sync-guest', [
-                'target_band' => 8,
-                'daily_minutes' => 7,
+                'target_band' => 12,
+                'daily_minutes' => 500,
                 'xp' => -1,
                 'streak' => -1,
                 'last_active_date' => 'not-a-date',
