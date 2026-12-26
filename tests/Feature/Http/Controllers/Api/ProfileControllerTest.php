@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -75,6 +76,9 @@ class ProfileControllerTest extends TestCase
     {
         Storage::fake('public');
 
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+
         $user = User::factory()->create();
         $file = UploadedFile::fake()->image('avatar.png', 200, 200);
 
@@ -88,7 +92,7 @@ class ProfileControllerTest extends TestCase
         $path = $this->storagePath($avatarUrl);
 
         $this->assertNotSame('', $path);
-        Storage::disk('public')->assertExists($path);
+        $disk->assertExists($path);
         $this->assertSame($avatarUrl, $user->refresh()->avatar_url);
         $this->assertSame($avatarUrl, $response->json('user.avatar_url'));
     }
@@ -96,6 +100,9 @@ class ProfileControllerTest extends TestCase
     public function test_avatar_upload_deletes_previous_file(): void
     {
         Storage::fake('public');
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
 
         $user = User::factory()->create();
         $token = JWTAuth::fromUser($user);
@@ -107,7 +114,7 @@ class ProfileControllerTest extends TestCase
             ->assertOk();
 
         $firstPath = $this->storagePath($firstResponse->json('avatar_url'));
-        Storage::disk('public')->assertExists($firstPath);
+        $disk->assertExists($firstPath);
 
         $secondResponse = $this->withToken($token)
             ->post('/api/me/avatar', [
@@ -117,8 +124,8 @@ class ProfileControllerTest extends TestCase
 
         $secondPath = $this->storagePath($secondResponse->json('avatar_url'));
 
-        Storage::disk('public')->assertMissing($firstPath);
-        Storage::disk('public')->assertExists($secondPath);
+        $disk->assertMissing($firstPath);
+        $disk->assertExists($secondPath);
         $this->assertNotSame($firstPath, $secondPath);
     }
 
