@@ -21,6 +21,7 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
     'target_band',
     'daily_minutes',
     'avatar_url',
+    'banner_url',
     'xp',
     'streak',
     'last_active_date',

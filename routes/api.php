@@ -19,6 +19,7 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/me', [ProfileController::class, 'show']);
     Route::put('/me', [ProfileController::class, 'update']);
     Route::post('/me/avatar', [ProfileController::class, 'avatar']);
+    Route::post('/me/banner', [ProfileController::class, 'banner']);
     Route::post('/attempts', [AttemptController::class, 'store']);
     Route::post('/sync-guest', [SyncGuestController::class, 'sync']);
 });

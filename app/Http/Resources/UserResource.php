@@ -25,6 +25,7 @@ class UserResource extends JsonResource
             'target_band' => $this->target_band,
             'daily_minutes' => $this->daily_minutes,
             'avatar_url' => $this->avatar_url,
+            'banner_url' => $this->banner_url,
             'xp' => $this->xp,
             'streak' => $this->streak,
             'last_active_date' => $this->last_active_date?->toDateString(),

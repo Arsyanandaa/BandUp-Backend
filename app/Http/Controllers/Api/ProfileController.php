@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use OpenApi\Attributes as OA;
+use App\Http\Requests\UpdateBannerRequest;
 
 class ProfileController extends Controller
 {
@@ -139,6 +140,25 @@ class ProfileController extends Controller
 
         return response()->json([
             'avatar_url' => $avatarUrl,
+            'user' => new UserResource($user->refresh()),
+        ]);
+    }
+        public function banner(UpdateBannerRequest $request): JsonResponse
+    {
+        $user = $request->user('api');
+
+        $path = $request->file('banner')->store('banners', 'public');
+        $bannerUrl = Storage::disk('public')->url($path);
+        $oldPath = $this->avatarPathFromUrl($user->banner_url);
+
+        $user->update(['banner_url' => $bannerUrl]);
+
+        if ($oldPath !== null && $oldPath !== $path) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return response()->json([
+            'banner_url' => $bannerUrl,
             'user' => new UserResource($user->refresh()),
         ]);
     }
