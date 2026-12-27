@@ -26,8 +26,8 @@ class SyncGuestController extends Controller
             content: new OA\JsonContent(
                 properties: [
                     new OA\Property(property: 'mascot', type: 'string', nullable: true, example: 'owl'),
-                    new OA\Property(property: 'target_band', type: 'number', format: 'float', enum: [5.5, 6.5, 7.5], example: 6.5),
-                    new OA\Property(property: 'daily_minutes', type: 'integer', enum: [5, 10, 15], example: 10),
+                    new OA\Property(property: 'target_band', type: 'number', format: 'float', minimum: 0, maximum: 9, example: 6.5),
+                    new OA\Property(property: 'daily_minutes', type: 'integer', minimum: 1, maximum: 120, example: 10),
                     new OA\Property(property: 'xp', type: 'integer', minimum: 0, example: 120),
                     new OA\Property(property: 'streak', type: 'integer', minimum: 0, example: 3),
                     new OA\Property(property: 'last_active_date', type: 'string', format: 'date', nullable: true, example: '2026-12-25'),
