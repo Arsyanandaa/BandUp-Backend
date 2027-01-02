@@ -17,6 +17,7 @@ use OpenApi\Attributes as OA;
     bearerFormat: 'JWT',
     description: 'Tempel JWT token hasil register/login. Swagger UI otomatis menambahkan prefix "Bearer ".',
 )]
+#[OA\Tag(name: 'Friends', description: 'Pertemanan dan chat')]
 #[OA\Tag(name: 'Auth', description: 'Register, login, dan logout')]
 #[OA\Tag(name: 'Lessons', description: 'Daftar lesson dan detail soal latihan')]
 #[OA\Tag(name: 'Profile', description: 'Profil user dan upload avatar')]

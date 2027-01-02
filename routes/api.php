@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Api\AttemptController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SyncGuestController;
@@ -22,6 +23,16 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/me/banner', [ProfileController::class, 'banner']);
     Route::post('/attempts', [AttemptController::class, 'store']);
     Route::post('/sync-guest', [SyncGuestController::class, 'sync']);
+
+    Route::get('/users/search', [FriendController::class, 'search']);
+    Route::get('/friends', [FriendController::class, 'index']);
+    Route::get('/friends/updates', [FriendController::class, 'updates']);
+    Route::get('/friends/requests', [FriendController::class, 'requests']);
+    Route::post('/friends/requests', [FriendController::class, 'store']);
+    Route::post('/friends/requests/{friendship}/accept', [FriendController::class, 'accept']);
+    Route::delete('/friends/requests/{friendship}', [FriendController::class, 'reject']);
+    Route::get('/friends/{user}/messages', [FriendController::class, 'messages']);
+    Route::post('/friends/{user}/messages', [FriendController::class, 'send']);
 });
 
 Route::middleware(['auth:api', 'role:admin'])->prefix('admin')->group(function () {
