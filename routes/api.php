@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SyncGuestController;
+use App\Models\Attempt;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/register', [AuthController::class, 'register']);
@@ -36,6 +38,20 @@ Route::middleware('auth:api')->group(function () {
 });
 
 Route::middleware(['auth:api', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/users', function () {
+        $attempts = Attempt::latest()->get()->groupBy('user_id');
+
+        return User::where('role', 'user')->orderByDesc('xp')->get()->map(fn ($u) => [
+            'id' => $u->id,
+            'name' => $u->name,
+            'email' => $u->email,
+            'xp' => $u->xp,
+            'streak' => $u->streak,
+            'last_active_date' => $u->last_active_date,
+            'attempts' => ($attempts[$u->id] ?? collect())->take(5)->values(),
+        ]);
+    });
+
     Route::post('/questions', [AdminQuestionController::class, 'store']);
     Route::put('/questions/{question}', [AdminQuestionController::class, 'update']);
     Route::delete('/questions/{question}', [AdminQuestionController::class, 'destroy']);
